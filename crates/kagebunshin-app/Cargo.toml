@@ -18,9 +18,13 @@ path = "src/main.rs"
 
 [dependencies]
 kagebunshin = { path = "../kagebunshin", version = "0.2.0" }
-# Prerelease: pinned to a commit on `dev`, which is never rewritten. Without
-# the audio and SVG decoders, which the app does not use.
-rune = { version = "0.0.1", git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c", default-features = false, features = ["accessibility", "dbus", "embedded-fonts", "metal-backend"] }
+# Prerelease: pinned to a commit on `dev`, which is never rewritten; the
+# workspace's `[patch.crates-io]` names the same commit. Without the audio
+# and SVG decoders, which the app does not use. `tooling` keeps `--snap`,
+# `--scene` and `--script` in release builds: the release workflow renders
+# a scene from each tarball with them, and without it a release build takes
+# them for a window to open.
+rune = { version = "0.0.1", git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c", default-features = false, features = ["accessibility", "dbus", "embedded-fonts", "metal-backend", "tooling"] }
 # Notifications on macOS, where there is no `notify-send`; from the same
 # commit. Elsewhere it does nothing and brings nothing with it.
 rune-notify = { version = "0.0.1", git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
