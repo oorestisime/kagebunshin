@@ -1515,6 +1515,9 @@ fn setup(socket: Option<PathBuf>, json: bool, no_service: bool) -> Result<(), Cl
     // it was talking to.
     let app_was_open = cfg!(target_os = "macos")
         && units::socket(socket.clone()).is_ok_and(|s| desktop::answers(&s));
+    // Whether a daemon runs now: the service then replaces it.
+    let daemon_was_up = units::socket(socket.clone())
+        .is_ok_and(|s| std::os::unix::net::UnixStream::connect(s).is_ok());
     let unit = if no_service {
         None
     } else {
@@ -1606,8 +1609,13 @@ fn setup(socket: Option<PathBuf>, json: bool, no_service: bool) -> Result<(), Cl
     })?;
     if let Some(u) = &unit {
         print_line(&format!(
-            "wrote {} and started the daemon",
-            u.unit.display()
+            "wrote {} and {} the daemon",
+            u.unit.display(),
+            if daemon_was_up {
+                "restarted"
+            } else {
+                "started"
+            }
         ))?;
     }
     print_line("the daemon is unlocked")?;

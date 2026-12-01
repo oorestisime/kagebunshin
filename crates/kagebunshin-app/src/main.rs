@@ -99,6 +99,8 @@ struct App {
     config: Result<ConfigDir, String>,
     /// Off for scenes and tests: a fixed state, no daemon thread.
     live: bool,
+    /// The first frame has been: see [`shell::greet`].
+    greeted: bool,
     view: View,
     /// The environment of the project on show whose keys and sources are
     /// listed; see [`chosen`].
@@ -401,6 +403,7 @@ impl App {
             socket: Err("not live".into()),
             config: Err("this window is a fixed scene; it changes nothing".into()),
             live: false,
+            greeted: false,
             view: View::Keys,
             env: None,
             search: TextEdit::new(""),
@@ -517,6 +520,15 @@ fn setup(s: &mut App, waker: Waker) {
 }
 
 fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
+    // Once the window is up, in the app that runs: not in a scene.
+    if !s.greeted {
+        s.greeted = true;
+        let state = kagebunshin::audit::AuditLog::from_env().ok();
+        let marker = state.and_then(|log| Some(log.path().parent()?.join("greeted")));
+        if let (Some(_), Some(marker)) = (&s.desk, marker) {
+            shell::greet(&marker);
+        }
+    }
     let approvals = take_approvals(s, now) | count_down(s, now, tx);
     let login = s.login.as_ref().is_some_and(aws::Login::fresh);
     if login && matches!(s.login.as_ref().and_then(aws::Login::outcome), Some(Ok(_))) {
