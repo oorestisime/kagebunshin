@@ -100,6 +100,12 @@ pub enum Command {
     ///
     /// Injects the keys `.env.example` lists, or every key without one. When
     /// output is piped, secret values in it are masked.
+    ///
+    /// Which value wins for a key, from the strongest: one set after `--`
+    /// (`kagebunshin run -- env KEY=value COMMAND`), which is how to override
+    /// a key for one run; then the environment's sources, a later one over an
+    /// earlier; then its plain settings (`project set-var`). A value already
+    /// in the environment `run` is started from is replaced, with a warning.
     Run {
         /// Fail if a key in .env.example is not set by any source
         #[arg(long)]

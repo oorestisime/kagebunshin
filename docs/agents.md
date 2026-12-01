@@ -79,6 +79,13 @@ a value already there is replaced, and the output says which. In a
 repository of several apps, a file outside every app's folder also needs
 `--name PROJECT`. `--file` may repeat.
 
+## Overriding a key for one run
+
+Set it after `--`: `kagebunshin run -- env LOG_LEVEL=debug npm test`. The
+command gets the environment's values with that one over them. A value
+exported before `kagebunshin run` is replaced, with a warning; see
+[which value wins](project-files.md#which-value-wins).
+
 ## Never wrap the agent in `run`
 
 ```sh

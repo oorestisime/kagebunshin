@@ -994,10 +994,34 @@ fn run_injects_masks_and_passes_the_exit_status_back() {
         err.contains("kagebunshin: warning: API_URL replaces the value already in the environment"),
         "{err}"
     );
+    // And how the caller's own value would win, said once.
+    let own = "kagebunshin: warning: to have your own value win, set it after `--`: kagebunshin \
+               run -- env API_URL=VALUE COMMAND";
+    assert_eq!(err.matches(own).count(), 1, "{err}");
     assert!(
         err.contains("1 key in .env.example is not set by any source: MISSING_KEY"),
         "{err}"
     );
+    // A value set after `--` wins over kagebunshin's, and is the caller's
+    // own: not masked, and nothing is said of it.
+    let o = w
+        .command(
+            "widget",
+            &[
+                "run",
+                "--",
+                "env",
+                "API_URL=mine",
+                "sh",
+                "-c",
+                r#"printf '%s' "$API_URL""#,
+            ],
+        )
+        .output()
+        .unwrap();
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(stdout(&o), "mine");
+    assert!(!stderr(&o).contains("replaces"), "{}", stderr(&o));
     // With --json, each warning is one JSON line on stderr; the command's
     // own output is left as it is.
     let o = w
