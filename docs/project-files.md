@@ -371,6 +371,26 @@ A plain setting is never sensitive and marks nothing sensitive. Do not put
 a secret in one: the project file is plain text, and the value is shown
 and left unmasked.
 
+## Which value wins
+
+For one key, from the strongest:
+
+1. A value set after `--`, for that run only:
+   `kagebunshin run --env prod -- env LIST_ID=test-list pnpm job`. The
+   command gets the environment's values with yours over them. This is
+   how to override a key: for a setting, not a secret, as the value is on
+   the command line, which the approval prompt shows and your shell
+   keeps, and it is not masked in the output.
+2. The environment's sources, a later one over an earlier
+   (`project move-source` changes the order).
+3. Its plain settings, `[envs.<env>.vars]`.
+4. What was already in the environment `run` was started from. `run`
+   replaces it and warns: `LIST_ID=x kagebunshin run -- job` does not
+   override anything.
+
+`status` and `diff` show the environment's own part of this, the sources
+and the plain settings: which one wins each key, and what it overrides.
+
 When a key of `.env.example` is missing and the example gives it a value
 on one line,
 `status` and `diff` (not with `--remote`) suggest the command, for example

@@ -106,14 +106,23 @@ pub fn run(
     // A remote grant's token gets every environment the grant covers; the
     // command gets this one's values and no more.
     cmd.env_remove(crate::ipc::protocol::REMOTE_TOKEN_ENV);
+    let mut replaced = None;
     for var in &reply.vars {
         if std::env::var_os(var.key.as_str()).is_some() {
             warn(&format!(
                 "{} replaces the value already in the environment",
                 var.key
             ));
+            replaced.get_or_insert(&var.key);
         }
         cmd.env(var.key.as_str(), var.value.expose());
+    }
+    // Said once: how a value of the caller's own wins instead.
+    if let Some(key) = replaced {
+        warn(&format!(
+            "to have your own value win, set it after `--`: kagebunshin run -- env \
+             {key}=VALUE COMMAND"
+        ));
     }
     let not_run = |e: io::Error| {
         CliError::new(

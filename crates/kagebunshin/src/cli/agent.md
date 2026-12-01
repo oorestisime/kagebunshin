@@ -31,6 +31,12 @@ one. Prefer `kagebunshin run -- <command>` over writing a `.env` file;
 where kagebunshin's hooks are installed, writing one in a registered
 project is refused.
 
+To override a key for one run, set it after `--`:
+`kagebunshin run -- env LOG_LEVEL=debug npm test`. That value wins over
+kagebunshin's. One exported before `kagebunshin run` does not: `run`
+replaces it and warns. Override settings this way, never a secret: the
+command line is shown to the human and kept in shell history.
+
 ## Setting up, and whenever something is missing
 
 Run `kagebunshin next` and do what it says. Run it again after each step,

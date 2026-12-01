@@ -17,6 +17,14 @@ ignore = [
     # the kagebunshin binary. Drop them once age moves to other i18n tooling.
     { id = "RUSTSEC-2026-0374", reason = "basic-toml: compile-time only, via i18n-config in age's i18n proc macros" },
     { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2: compile-time only, via the i18n-embed-fl proc macro" },
+    # A wrong result from the AVX-512 backend's scalar multiplication. In
+    # curve25519-dalek 4.1.3 that backend is compiled only by a nightly
+    # compiler, and releases are built with the stable one rust-toolchain.toml
+    # pins. It comes in through age, for X25519 recipients; the store is
+    # encrypted to a passphrase (scrypt), so that code never runs here. The
+    # fix is curve25519-dalek 5.1, which needs an age that uses it: drop this
+    # when age is upgraded.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek: AVX-512 backend is nightly-only in 4.1.3, and X25519 is unused (scrypt store)" },
     # Unmaintained, not vulnerable: folded into zbus 6. They reach only
     # kagebunshin-app, through Rune's Linux accessibility bridge (accesskit_unix,
     # atspi). Drop them when accesskit moves to zbus 6.
