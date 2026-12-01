@@ -354,8 +354,8 @@ pub(super) fn written_bundle() -> Option<File> {
 }
 
 /// Opens the app's window for the daemon on `socket`, as `kagebunshin app`
-/// does, for a first `setup` on macOS: there is no tray for it to wait
-/// in, and the agent's first import waits in the window. A failure warns.
+/// does, for a first `setup` on macOS: the agent's first import waits in
+/// the window. A failure warns.
 pub(super) fn opened(socket: &Path) -> bool {
     let done = units::this_binary().ok().and_then(|cli| {
         Command::new(cli)

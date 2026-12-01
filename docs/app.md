@@ -77,15 +77,19 @@ the window on a request denies it. Quit from the tray menu or with `kagebunshin 
 how it starts at login: `kagebunshin setup` writes a launcher entry and a
 login entry for it, and the first time, when it creates the store, starts
 it in the tray (`kagebunshin app install` writes only the entries, and
-`kagebunshin app uninstall` removes them). Where there is no tray (macOS,
-or a desktop with no tray host), closing the window ends the app.
+`kagebunshin app uninstall` removes them). Where there is no tray (a
+desktop with no tray host), closing the window ends the app.
 
 On macOS the app is `Kagebunshin.app` in `/Applications`, or in
 `~/Applications` for someone who may not write there: `setup` and
 `kagebunshin app` write it from the installed binary and keep it up to
 date, so it also opens from Finder, Spotlight, Launchpad and the Dock. Its
 first `setup` opens the window, and a later one opens it again if it was
-open. A request that waits is announced with a notification of the app's
+open. Its tray is an icon in the menu bar: closing the window leaves the
+app there, where requests still wait; a click on the icon opens the
+window, and a secondary or Control click its menu, with Open and Quit.
+Cmd+Q ends the app. It does not start at login: after a restart it runs
+once you open it. A request that waits is announced with a notification of the app's
 own; clicking it shows the window. macOS asks you to allow them the first
 time the app opens, when it posts one that says what they are for: a
 request that waits before you have answered may go unannounced. It is not signed by a developer account, which only matters for a

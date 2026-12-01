@@ -216,7 +216,7 @@ pub enum Command {
     /// Revealing a value and changing a sensitive mark there ask for the
     /// store passphrase.
     ///
-    /// On macOS there is no tray: closing the window ends the app. The app
+    /// On macOS the tray is the icon in the menu bar. The app
     /// is also `Kagebunshin.app` in /Applications (in ~/Applications for
     /// someone who may not write there), which this writes and keeps up to
     /// date, so it opens from Spotlight and Launchpad too.
@@ -1571,9 +1571,10 @@ fn setup(socket: Option<PathBuf>, json: bool, no_service: bool) -> Result<(), Cl
             }
         }
     } else if unit.is_some() && cfg!(target_os = "macos") {
-        // There the app is one of the Applications, and has no tray to wait
-        // in: the setup that made the store opens its window, and a later
-        // one opens this build's in place of one that is open.
+        // There the app is one of the Applications: the setup that made
+        // the store opens its window, where the agent's first import
+        // waits, and a later one opens this build's in place of one that
+        // is open.
         match desktop::written_bundle() {
             Some(app) => {
                 let socket = units::socket(socket)?;

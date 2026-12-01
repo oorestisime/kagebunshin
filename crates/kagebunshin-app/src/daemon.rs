@@ -74,6 +74,9 @@ impl DaemonClient for SocketClient {
 pub struct FakeClient {
     pub replies: Arc<Mutex<VecDeque<Result<Response, ClientError>>>>,
     pub asked: Arc<Mutex<Vec<Request>>>,
+    /// Held by a test for as long as answers are to wait: a request is
+    /// recorded at once and answered once this is free.
+    pub gate: Arc<Mutex<()>>,
 }
 
 #[cfg(test)]
@@ -88,6 +91,7 @@ impl FakeClient {
 impl DaemonClient for FakeClient {
     fn request(&mut self, req: Request) -> Result<Response, ClientError> {
         self.asked.lock().unwrap().push(req);
+        let _free = self.gate.lock().unwrap();
         self.replies.lock().unwrap().pop_front().unwrap_or_else(|| {
             Err(ClientError::NotRunning {
                 socket: "/fake/kagebunshind.sock".into(),

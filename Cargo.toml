@@ -4,7 +4,7 @@ default-members = ["crates/kagebunshin"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.3"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT"
@@ -61,3 +61,16 @@ naive_bytecount = "allow"
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+# Rune builds against its own patched copies of these, which it keeps in its
+# repository; Cargo does not take a dependency's patches, so they are named
+# here, at the commit kagebunshin-app pins Rune to. Bump them together.
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "7515dc3932a810ffd8f5621b499ec7f6f3ba247c" }

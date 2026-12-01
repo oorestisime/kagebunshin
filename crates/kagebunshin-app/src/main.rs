@@ -26,8 +26,9 @@
 //! revealed outlives the window, and the request it was asking about is
 //! denied. Each request is announced with a notification and waits in the
 //! window, which is left where it is: opening it is the person's. Quit, in
-//! the tray's menu, ends the process. Where there is no tray (macOS, no
-//! session bus) closing the window ends it, as it did before.
+//! the tray's menu, ends the process. On macOS the tray is the icon in
+//! the menu bar. Where there is no tray (no session bus) closing the
+//! window ends it, as it did before.
 //!
 //! `kagebunshin app [--socket PATH]` opens it, or shows the one that runs;
 //! `--hidden` starts it in the tray alone, as at login, and `--quit` ends
@@ -2344,6 +2345,9 @@ fn button(
         .radius(radius::MD)
         .fill(p.t.control_track)
         .disabled(!enabled)
+        // A press on one that is off is not a press on nothing: the field
+        // being typed in stays focused.
+        .preserve_focus_on_press(true)
         .child(text(label).font(type_::LABEL).color(color).a11y_hidden());
     if enabled {
         b.hover(p.t.hover).press(p.t.press).on_press_tx(f)
@@ -8140,10 +8144,13 @@ mod tests {
         rt.paste("correct horse");
         rt.frame(0.0);
         assert!(!texts(&rt).contains("horse"));
+        // The daemon takes its time: a second click meanwhile sends nothing.
+        let waiting = fake.gate.lock().unwrap();
         click(&mut rt, "kb-unlock");
         assert!(rt.state.passphrase.text.is_empty());
         assert!(texts(&rt).contains("Unlocking"), "{}", texts(&rt));
         click(&mut rt, "kb-unlock");
+        drop(waiting);
         until(&mut rt, |s| s.machine.pending == Pending::None);
         rt.frame(0.0);
         let unlocks = || {

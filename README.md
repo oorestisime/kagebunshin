@@ -221,7 +221,7 @@ they need and keeps the values with the original.
 ## Status
 
 > [!NOTE]
-> **Early**; the latest release is v0.1.3. Until 1.0, a new minor version
+> **Early**; the latest release is v0.2.0. Until 1.0, a new minor version
 > (0.2, 0.3) may change a file format or a command; its release notes say
 > what.
 
@@ -238,7 +238,7 @@ phone is new: an iPhone was paired, notified and approved requests, with
 the app open and with it closed; that is a first run, not daily use
 yet. The app is
 experimental: its UI library is pinned to a
-prerelease commit.
+prerelease commit, and its icon in the macOS menu bar is new.
 
 ## Documentation
 

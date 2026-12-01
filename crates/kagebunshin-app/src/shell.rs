@@ -174,15 +174,20 @@ fn hear(stream: &UnixStream) -> Option<Ask> {
 const OPEN: &str = "open";
 const QUIT: &str = "quit";
 
-/// The tray icon: a click, or Open in its menu, calls `show` with the
-/// activation token the tray's host gave, and Quit calls `quit`. Both run
-/// on the tray's thread. The icon is there until the tray is dropped.
+/// The tray icon, on macOS the one in the menu bar: a click, or Open in
+/// its menu, calls `show` with the activation token the tray's host gave,
+/// and Quit calls `quit`. Both run on the tray's thread. The icon is
+/// there until the tray is dropped. On macOS this is called on the main
+/// thread, and the menu opens with a secondary or a Control click.
 pub fn tray(
     show: impl Fn(Option<String>) + Send + Sync + 'static,
     quit: impl Fn() + Send + Sync + 'static,
 ) -> Result<rune::Tray, rune::tray::TrayError> {
     let side = u32::from(MARK);
-    let icon = rune::tray::TrayIcon::rgba(side, side, mark(prefers_light()));
+    // The menu bar tints a template itself, light or dark: only where the
+    // figure is counts there.
+    let icon = rune::tray::TrayIcon::rgba(side, side, mark(prefers_light()))
+        .template(cfg!(target_os = "macos"));
     let spec = rune::tray::TraySpec::new("kagebunshin", "kagebunshin", icon)
         .tooltip("kagebunshin")
         .menu(vec![
