@@ -207,6 +207,11 @@ fn place_bundle(places: &[PathBuf], app: &Path) -> Result<(PathBuf, PathBuf), St
                 for other in places.iter().filter(|o| *o != bundle) {
                     if bundle_managed(other) {
                         let _ = std::fs::remove_dir_all(other);
+                        // And the folder made for it, if nothing else is
+                        // in it: this fails on one that is not empty.
+                        if let Some(folder) = other.parent() {
+                            let _ = std::fs::remove_dir(folder);
+                        }
                     }
                 }
                 return Ok((bundle.clone(), inner));
@@ -852,6 +857,12 @@ mod tests {
         let (at, _) = place_bundle(&[system.clone(), user.clone()], &app).unwrap();
         assert_eq!(at, system);
         assert!(bundle_managed(&system) && !user.exists());
+        // The folder made for it goes with it; one with anything else stays.
+        assert!(!user.parent().unwrap().exists());
+        std::fs::create_dir_all(user.parent().unwrap().join("Other.app")).unwrap();
+        place_bundle(&[nowhere.clone(), user.clone()], &app).unwrap();
+        place_bundle(&[system.clone(), user.clone()], &app).unwrap();
+        assert!(!user.exists() && user.parent().unwrap().join("Other.app").exists());
         let e = place_bundle(std::slice::from_ref(&nowhere), &app).unwrap_err();
         assert!(e.starts_with("cannot write "), "{e}");
 

@@ -333,6 +333,33 @@ fn says_light(answer: &str) -> bool {
     words.next() == Some("2") && words.next() == Some("u")
 }
 
+/// On macOS, the first time the app runs from its bundle: posts one
+/// notification that says what its notifications are for. macOS asks its
+/// person to allow them at the app's first, and what is posted before
+/// they answer may never show: so the question comes now, with the window
+/// open, and not with the first request that waits. `marker` is the file
+/// that says it was done.
+pub fn greet(marker: &Path) {
+    if rune_notify::available() && first_time(marker) {
+        let hello = rune_notify::Notification::new("kagebunshin-hello", "Kagebunshin")
+            .body("A command that waits for your approval is announced here.");
+        rune_notify::post(&hello);
+    }
+}
+
+/// Whether `marker` was not there, having made it: true once. Where it
+/// cannot be made, false: better no greeting than one at every start.
+fn first_time(marker: &Path) -> bool {
+    if let Some(dir) = marker.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(marker)
+        .is_ok()
+}
+
 /// Shows a desktop notification: on macOS as the app's own, which only an
 /// app run from its bundle can post and which its person allows the first
 /// time; elsewhere for `lasts`, where `notify-send` is installed. Says
@@ -370,6 +397,18 @@ mod tests {
     use std::sync::mpsc;
 
     use super::*;
+
+    /// The greeting is for the first run only: its marker is made once,
+    /// its folder with it, and nothing is said where it cannot be made.
+    #[test]
+    fn the_first_run_is_the_first_only_once() {
+        let tmp = tempfile::tempdir().unwrap();
+        let marker = tmp.path().join("state/kagebunshin/greeted");
+        assert!(first_time(&marker));
+        assert!(marker.is_file());
+        assert!(!first_time(&marker));
+        assert!(!first_time(&marker.join("under-a-file")));
+    }
 
     #[test]
     fn an_ask_survives_the_wire() {

@@ -25,7 +25,7 @@ use std::sync::mpsc;
 #[cfg(test)]
 use std::sync::{Arc, Mutex};
 
-use kagebunshin::cli::error::start_daemon_hint;
+use kagebunshin::cli::error::daemon_down_hint;
 use kagebunshin::ipc::client::{Client, ClientError, DEFAULT_TIMEOUT};
 use kagebunshin::ipc::protocol::{
     ApprovalPrompt, ErrorCode, Facts, Fix, GrantView, KeyStatus, PhoneChoice, PhoneStatus, Proof,
@@ -427,7 +427,8 @@ impl From<ClientError> for Problem {
             unreachable: true,
         };
         match e {
-            ClientError::NotRunning { .. } => unreachable(Some(start_daemon_hint())),
+            // What the CLI says of it: `setup`, where that is what starts it.
+            ClientError::NotRunning { .. } => unreachable(Some(daemon_down_hint())),
             ClientError::Timeout(_) => {
                 unreachable(Some("the daemon may be stuck; restart it".into()))
             }
@@ -1067,7 +1068,9 @@ mod tests {
             panic!()
         };
         assert!(p.unreachable);
-        assert!(p.hint.unwrap().contains("kagebunshin daemon"));
+        // What the CLI says of a daemon that does not answer here, which
+        // goes by what this machine has set up.
+        assert_eq!(p.hint, Some(daemon_down_hint()));
 
         fake.reply(Err(ClientError::Daemon(
             WireError::new(ErrorCode::SourceFailed, "AWS SSO session expired")

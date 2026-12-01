@@ -2916,7 +2916,7 @@ dependencies = [
 
 [[package]]
 name = "kagebunshin"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "age",
  "aho-corasick",
@@ -2962,7 +2962,7 @@ dependencies = [
 
 [[package]]
 name = "kagebunshin-app"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "kagebunshin",
  "qrcodegen",
@@ -2973,7 +2973,7 @@ dependencies = [
 
 [[package]]
 name = "kagebunshin-e2e"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "aws-config",
  "aws-sdk-secretsmanager",

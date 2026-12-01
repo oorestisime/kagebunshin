@@ -11,7 +11,7 @@ in System Settings.
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/oorestisime/kagebunshin/main/packaging/install.sh
 sh install.sh                          # the newest release
-sh install.sh --version 0.1.2           # or a given one
+sh install.sh --version 0.1.3           # or a given one
 ```
 
 It downloads the release tarball (the CLI and the app) with curl, or with

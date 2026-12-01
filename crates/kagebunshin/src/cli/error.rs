@@ -214,6 +214,14 @@ fn not_running_hint(store: bool, installed: bool) -> String {
     }
 }
 
+/// [`not_running_hint`] for this machine, as its config directory and its
+/// service's unit say: what the CLI and the app both tell a person.
+pub fn daemon_down_hint() -> String {
+    let store = crate::config::ConfigDir::from_env().is_ok_and(|d| d.store_file().exists());
+    let installed = super::units::unit_path().is_ok_and(|p| p.exists());
+    not_running_hint(store, installed)
+}
+
 /// The command that starts the installed daemon service on this OS.
 pub fn start_daemon_command() -> &'static str {
     #[cfg(target_os = "linux")]
@@ -228,10 +236,7 @@ impl From<ClientError> for CliError {
         let message = e.to_string();
         match e {
             ClientError::NotRunning { .. } => {
-                let store =
-                    crate::config::ConfigDir::from_env().is_ok_and(|d| d.store_file().exists());
-                let installed = super::units::unit_path().is_ok_and(|p| p.exists());
-                let hint = not_running_hint(store, installed);
+                let hint = daemon_down_hint();
                 CliError::new(Exit::DaemonNotRunning, "daemon_not_running", message)
                     .with_hint(hint.clone())
                     .human(hint)

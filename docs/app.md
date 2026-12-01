@@ -86,8 +86,9 @@ On macOS the app is `Kagebunshin.app` in `/Applications`, or in
 date, so it also opens from Finder, Spotlight, Launchpad and the Dock. Its
 first `setup` opens the window, and a later one opens it again if it was
 open. A request that waits is announced with a notification of the app's
-own, which macOS asks you to allow the first time; clicking it shows the
-window. It is not signed by a developer account, which only matters for a
+own; clicking it shows the window. macOS asks you to allow them the first
+time the app opens, when it posts one that says what they are for: a
+request that waits before you have answered may go unannounced. It is not signed by a developer account, which only matters for a
 copy a browser downloaded.
 
 `kagebunshin app` returns to the prompt once the app is up. Where the
