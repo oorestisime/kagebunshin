@@ -88,8 +88,8 @@ first `setup` opens the window, and a later one opens it again if it was
 open. Its tray is an icon in the menu bar: closing the window leaves the
 app there, where requests still wait; a click on the icon opens the
 window, and a secondary or Control click its menu, with Open and Quit.
-Cmd+Q ends the app. It does not start at login: after a restart it runs
-once you open it. A request that waits is announced with a notification of the app's
+Cmd+Q ends the app. It keeps its Dock icon while the window is closed,
+and it does not start at login: after a restart it runs once you open it. A request that waits is announced with a notification of the app's
 own; clicking it shows the window. macOS asks you to allow them the first
 time the app opens, when it posts one that says what they are for: a
 request that waits before you have answered may go unannounced. It is not signed by a developer account, which only matters for a
