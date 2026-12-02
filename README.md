@@ -112,7 +112,8 @@ sh install.sh
 
 It asks you to choose a passphrase for the local store, starts the daemon,
 gives OpenCode and Claude Code the kagebunshin skill and hooks when it
-finds them, and on Linux puts the app in the tray.
+finds them, and puts the app in the tray on Linux and, once you open it,
+in the menu bar on macOS.
 
 ### 2. Paste this into your agent
 
@@ -228,8 +229,10 @@ they need and keeps the values with the original.
 There are binaries for Linux x86_64 and aarch64 (glibc 2.35 or later)
 and for macOS arm64. The macOS
 binaries are not signed by a developer account. One Mac has been set up
-from a release (the service, the app, an import and approvals); it is not
-in daily use there: expect rough edges.
+from a release and upgraded through 0.2.0: the service, the app with its
+menu bar icon and notifications, an import and approvals worked there.
+It is not in daily use there, and the approval page, the providers and
+the remote endpoint are untried on a Mac: expect rough edges.
 
 AWS Secrets Manager and the local store are in daily use. Proton Pass
 has handed values from a real vault to a bot on another machine, through

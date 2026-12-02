@@ -19,11 +19,12 @@ Release work still open:
   only in human-readable output, so `connect proton --expires` is typed
   by hand until it has a machine-readable form.
 - macOS: use it daily. One Mac was set up from the 0.1.0 release and
-  upgraded twice since: the launchd service, the app as
-  `Kagebunshin.app` in `/Applications`, its notifications, an import and
-  approvals worked there. The approval page, the providers
-  and the remote endpoint are untried on a Mac. The app does not start
-  at login there, as it does on Linux.
+  upgraded through 0.2.0: the launchd service, upgrading it, the app as
+  `Kagebunshin.app` in `/Applications`, its icon in the menu bar, its
+  notifications, an import and approvals worked there. The approval
+  page, the providers and the remote endpoint are untried on a Mac. The
+  app does not start at login there, as it does on Linux, and it keeps
+  its Dock icon while its window is closed.
 - A Homebrew tap from `packaging/homebrew/kagebunshin.rb`; `cargo
   install` from crates.io, which `publish = false` blocks today. The
   macOS builds stay unsigned: the install script needs no signature.
