@@ -207,6 +207,15 @@ agent on another machine and give it the remote endpoint. See
 [docs/threat-model.md](docs/threat-model.md) for exactly what is and is not
 protected.
 
+It is also not [Varlock](https://varlock.dev), which fits better if you
+want configuration described and validated in the repository: a committed
+`.env.schema` declares each variable and where it loads from, and its
+credential proxy (a preview) lets an agent use an API key without holding
+it, which kagebunshin cannot do. kagebunshin puts nothing in the
+repository, keeps what counts as sensitive in an encrypted store where
+only you can loosen it, asks you on another device before a sensitive
+value goes out, and records each hand-out.
+
 ## The name
 
 影分身, *kage bunshin*, is the shadow clone technique from *Naruto*. A
