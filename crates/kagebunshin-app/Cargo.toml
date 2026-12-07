@@ -17,7 +17,7 @@ name = "kagebunshin-app"
 path = "src/main.rs"
 
 [dependencies]
-kagebunshin = { path = "../kagebunshin", version = "0.2.0" }
+kagebunshin = { path = "../kagebunshin", version = "0.2.1" }
 # Prerelease: pinned to a commit on `dev`, which is never rewritten; the
 # workspace's `[patch.crates-io]` names the same commit. Without the audio
 # and SVG decoders, which the app does not use. `tooling` keeps `--snap`,

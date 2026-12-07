@@ -169,7 +169,23 @@ struct App {
     /// The address a phone opens to be paired and its QR code, drawn once
     /// for each pairing.
     code: Option<(String, Pixels)>,
+    /// The value copied last from a key's view, and which key's it was.
+    copied: Option<Copied>,
 }
+
+/// A revealed value on the clipboard. Rune writes it as a secret: clipboard
+/// histories are asked to leave it out, and it is cleared once
+/// [`COPIED_FOR`] is up, if it is still what the clipboard holds, and as
+/// the app quits. The handle holds no text.
+struct Copied {
+    project: ProjectName,
+    env: EnvName,
+    key: KeyName,
+    copy: rune::SecretCopy,
+}
+
+/// How long a value copied from a key's view stays on the clipboard.
+const COPIED_FOR: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// The desktop, as far as a request that waits needs it.
 trait Desk {
@@ -405,6 +421,7 @@ impl App {
             config: Err("this window is a fixed scene; it changes nothing".into()),
             live: false,
             greeted: false,
+            copied: None,
             view: View::Keys,
             env: None,
             search: TextEdit::new(""),
@@ -744,6 +761,13 @@ fn apply(s: &mut App, effects: impl IntoIterator<Item = Effect>, mut tx: Option<
     }
     asking(s);
     draw_code(s);
+    // A value copied from here goes with what a lock drops, whether the
+    // lock was asked for here, elsewhere, or came of being idle.
+    if s.machine.conn == (Conn::Up { locked: true })
+        && let Some(copied) = s.copied.take()
+    {
+        copied.copy.clear_now();
+    }
 }
 
 /// Draws the QR code of the pairing's address when a pairing starts, and
@@ -4396,8 +4420,19 @@ fn key_view(p: Paint, s: &App, shown: &Shown, key: &KeyName) -> El {
         .revealed
         .as_ref()
         .filter(|r| &r.env == env && &r.key == key);
+    // What became of this key's value on the clipboard, if it was copied.
+    let copied = s
+        .copied
+        .as_ref()
+        .filter(|c| c.project == shown.project && &c.env == env && &c.key == key)
+        .map(|c| c.copy.state());
+    let on_clipboard = matches!(
+        copied,
+        Some(rune::SecretState::Pending | rune::SecretState::Holding)
+    );
     let mut value = row().w_full().gap(space::S2).center_y();
     value = if let Some(r) = revealed {
+        let project = shown.project.clone();
         value
             .child(
                 text(r.value.expose())
@@ -4407,6 +4442,23 @@ fn key_view(p: Paint, s: &App, shown: &Shown, key: &KeyName) -> El {
                     .wrap()
                     .grow(1.0),
             )
+            .child(button(
+                p,
+                "kb-copy",
+                if on_clipboard { "Copied" } else { "Copy" },
+                true,
+                move |s, tx| {
+                    let Some(r) = &s.machine.revealed else {
+                        return;
+                    };
+                    s.copied = Some(Copied {
+                        project: project.clone(),
+                        env: r.env.clone(),
+                        key: r.key.clone(),
+                        copy: tx.copy_secret(r.value.expose().to_owned(), COPIED_FOR),
+                    });
+                },
+            ))
             .child(button(p, "kb-hide", "Hide", true, |s, tx| {
                 send(s, Event::Conceal, Some(tx));
             }))
@@ -4439,10 +4491,26 @@ fn key_view(p: Paint, s: &App, shown: &Shown, key: &KeyName) -> El {
         .child(heading(p, "Value"))
         .child(value)
         .child(
-            text("Revealing asks for the store's passphrase, and is in the audit log.")
-                .font(BODY)
-                .color(p.t.text_secondary)
-                .wrap(),
+            text(match (revealed, copied) {
+                (None, _) => {
+                    "Revealing asks for the store's passphrase, and is in the audit log.".into()
+                }
+                (Some(_), Some(rune::SecretState::Failed(why))) => {
+                    format!("It could not be copied: {why}.")
+                }
+                (Some(_), _) if on_clipboard => format!(
+                    "Copied. It leaves the clipboard in {} seconds, or when the store locks.",
+                    COPIED_FOR.as_secs()
+                ),
+                (Some(_), _) => format!(
+                    "A copy stays on the clipboard for {} seconds.",
+                    COPIED_FOR.as_secs()
+                ),
+            })
+            .key("kb-value-note")
+            .font(BODY)
+            .color(p.t.text_secondary)
+            .wrap(),
         );
 
     let mut origin = card(p).key("kb-origin");
@@ -8340,6 +8408,77 @@ mod tests {
             )
             .count();
         assert_eq!(reveals, 2, "{asked:?}");
+    }
+
+    /// A revealed value is copied as a secret, which says so, and a lock
+    /// takes it off the clipboard again.
+    #[test]
+    fn a_copied_value_leaves_the_clipboard_when_the_store_locks() {
+        let value = "postgres://dev.example/widget";
+        let fake = FakeClient::default();
+        fake.reply(Ok(up(false)));
+        let mut rt = live(scenes::revealed, &fake);
+        let board = rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        assert!(texts(&rt).contains("A copy stays on the clipboard for 30 seconds."));
+        assert!(texts(&rt).contains("Copy\n"));
+
+        click(&mut rt, "kb-copy");
+        assert_eq!(board.text().as_deref().map(String::as_str), Some(value));
+        let all = texts(&rt);
+        assert!(all.contains("Copied. It leaves the clipboard in 30 seconds"));
+        assert!(!all.contains("Copy\n"), "{all}");
+
+        // Hiding it, or the window, leaves the copy for its 30 seconds.
+        click(&mut rt, "kb-hide");
+        assert_eq!(board.text().as_deref().map(String::as_str), Some(value));
+
+        fake.reply(Ok(Response::LockState {
+            locked: true,
+            warnings: Vec::new(),
+        }));
+        click(&mut rt, "kb-lock");
+        until(&mut rt, |s| s.machine.conn == Conn::Up { locked: true });
+        assert_eq!(board.text(), None);
+        assert!(rt.state.copied.is_none());
+    }
+
+    /// A lock leaves alone what someone copied since, from anywhere else.
+    #[test]
+    fn a_lock_clears_only_its_own_copy() {
+        let fake = FakeClient::default();
+        fake.reply(Ok(up(false)));
+        let mut rt = live(scenes::revealed, &fake);
+        let board = rune::clipboard::memory();
+        rt.use_clipboard(&board);
+        click(&mut rt, "kb-copy");
+        board.set_text("something else");
+        fake.reply(Ok(Response::LockState {
+            locked: true,
+            warnings: Vec::new(),
+        }));
+        click(&mut rt, "kb-lock");
+        until(&mut rt, |s| s.machine.conn == Conn::Up { locked: true });
+        assert_eq!(
+            board.text().as_deref().map(String::as_str),
+            Some("something else")
+        );
+    }
+
+    /// A clipboard that refuses the copy is said, not passed over.
+    #[test]
+    fn a_copy_that_fails_says_why() {
+        let mut rt = runtime(fixed(scenes::revealed));
+        let board = rune::clipboard::memory();
+        board.fail_writes(Some("no clipboard"));
+        rt.use_clipboard(&board);
+        click(&mut rt, "kb-copy");
+        let all = texts(&rt);
+        assert!(
+            all.contains("It could not be copied: no clipboard."),
+            "{all}"
+        );
+        assert_eq!(board.text(), None);
     }
 
     /// The Proton Pass token never shows, goes to the daemon once with the
