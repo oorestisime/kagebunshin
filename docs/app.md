@@ -10,7 +10,9 @@ loads only when you ask; those waiting are listed together, each with its
 two choices. One you acknowledged as not production loads like any other
 and says so above its keys, with the button that takes it back. With the
 passphrase, it shows an environment marked sensitive or reveals one value,
-until you hide it.
+until you hide it. A revealed value has a Copy button: the copy is cleared
+from the clipboard after 30 seconds, or sooner when the store locks or the
+app quits.
 
 <p align="center">
   <img src="img/keys.png" width="760"

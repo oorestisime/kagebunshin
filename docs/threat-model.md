@@ -266,6 +266,8 @@ origins of an environment marked sensitive, and reveal returns one value,
 sensitive or not. Both take the passphrase in the request and are always
 audited, reveal as a hand-out. The window holds a revealed value until it is
 hidden, another project is shown, the key view is left or the daemon locks.
+A revealed value can be copied; copying is not audited again, since the
+reveal already is.
 
 The daemon creates no store: before one exists there is no passphrase to
 tell a human from an agent. `kagebunshin setup` (or `store init`) writes
@@ -546,6 +548,12 @@ What it does not cover:
   in the window's memory until it is hidden. A screen recorder or a process
   that reads the app's memory can see it. Hiding the window to the tray
   clears revealed values and a typed passphrase.
+- A value copied from the app is on the clipboard, where any program in
+  your session can read it. The app clears it after 30 seconds, when the
+  store locks and when the app quits, each only if the clipboard still
+  holds that copy; hiding the value or the window does not clear it.
+  Clipboard histories are asked to leave it out, which one that ignores the
+  request does not do, and whatever you pasted it into keeps it.
 - A same-user process can ask the running app to show its window or to
   quit, over a socket in the daemon's private folder. Neither hands out
   anything: with the app gone, requests for marked values are refused.
